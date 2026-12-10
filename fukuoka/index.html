@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>후쿠오카 3박 4일 여행 앱 (샘플 코스)</title>
+<meta name="claude:search" content="후쿠오카 여행 일정을 폰에서 보는 앱. 날짜별 시간표, 번호 핀 동선 지도, 예산, 준비 체크리스트, 식당, 현지어 회화를 탭으로 본다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 친한 친구가 짜 준 여행 수첩 — 짧고 확실하게, 지금 할 일 먼저.
+   IDEA: 탑승권 + 일정표. 맨 위 색 띠는 탑승권 머리, 아래는 넘기는 수첩 장.
+   PICTURE: 큰 시각이 매달린 하루 시간표, 지도 탭은 번호 핀과 이동선을 직접 그린 동선도.
+   COLOUR/TYPE: 여행지 주색(--ai) + 흰 종이 + 포인트(--mt). Gothic A1 800/600/400.
+   LAYOUT: 상단 띠(목적지·D-day·단계) → 탭 → 내용 한 단. 600px 이하는 한 줄씩. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1424);--ink:light-dark(#141824,#e8ebf5);--mute:light-dark(#5d6375,#9aa2b8);
+--ai:#22408f;--ai2:light-dark(#eef1f8,#18203a);--line:light-dark(#dfe3ec,#273049);
+--mt:#e2473f;--card:light-dark(#f6f7fa,#151c30)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gothic A1",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--ai)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) a{color:#9db4ff}}:root[data-theme=dark] a{color:#9db4ff}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(4vw,14px)}
+header{background:var(--ai);color:#fff;padding:22px 0 0}
+.pass{display:grid;grid-template-columns:1fr auto;gap:8px 16px;align-items:end}
+.route{display:flex;align-items:center;gap:10px;font-weight:800;font-size:clamp(30px,7vw,48px);line-height:1.05}
+.route small{display:block;font-size:13px;font-weight:600;opacity:.75}
+.plane{flex:1;max-width:120px;height:2px;background:repeating-linear-gradient(90deg,#fff8 0 6px,transparent 6px 11px);position:relative}
+.plane::after{content:"";position:absolute;right:-4px;top:-5px;border:6px solid transparent;border-left:10px solid #fff}
+.dd{text-align:right;font-weight:800;font-size:clamp(26px,6vw,40px);line-height:1}
+.dd small{display:block;font-size:13px;font-weight:600;opacity:.75}
+.meta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;opacity:.9;padding:10px 0 14px;border-bottom:2px dashed #ffffff55}
+.tier{display:flex;align-items:center;gap:10px;padding:12px 0 14px;flex-wrap:wrap;font-size:14px}
+.seg{display:inline-flex;background:#ffffff22;border-radius:999px;padding:3px}
+.seg button{border:0;background:none;color:#fff;font:600 15px/1 inherit;padding:10px 16px;border-radius:999px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:#1b2440}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;overflow-x:auto;gap:2px;scrollbar-width:none}
+nav a{flex:none;padding:14px 12px;text-decoration:none;color:var(--mute);font-weight:600;border-bottom:3px solid transparent;min-height:48px}
+nav a[aria-current=page]{color:var(--ink);border-color:var(--mt)}
+main{padding:18px 0 60px}
+h2{font-size:24px;line-height:1.2;margin:8px 0 4px;text-wrap:balance}
+.sub{color:var(--mute);font-size:14px;margin:0 0 14px}
+.days{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px}
+.days button{flex:none;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:8px 14px;font:600 14px/1.3 inherit;cursor:pointer;min-height:44px;text-align:left}
+.days button b{display:block;font-size:16px}
+.days button[aria-pressed=true]{border-color:var(--ai);background:var(--ai2)}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.tl time{font-weight:800;font-size:20px;line-height:1.2;white-space:nowrap}
+.tl .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ai);color:#fff;font-size:12px;font-weight:800;margin-right:6px;vertical-align:2px}
+.tl h3{display:inline;font-size:17px;margin:0}
+.tl p{margin:3px 0 0;color:var(--mute);font-size:14px}
+.tl .meal h3::before{content:"식사 ";color:var(--mt);font-size:13px}
+.tl label{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute);margin-top:6px;cursor:pointer;width:max-content}
+.tl input{width:18px;height:18px;accent-color:var(--ai)}
+.tl li.done h3{text-decoration:line-through;opacity:.6}
+.mv{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;margin-right:6px;background:var(--card);white-space:nowrap}
+.day-sum{display:flex;gap:16px;flex-wrap:wrap;background:var(--card);border-radius:12px;padding:12px 14px;font-size:14px;margin:6px 0 4px}
+.day-sum b{font-size:18px}
+.fig{position:relative;height:min(62vh,520px);min-height:340px;border-radius:14px;overflow:hidden;background:var(--ai2);touch-action:none;border:1px solid var(--line)}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.zoom{position:absolute;right:10px;top:10px;display:grid;gap:6px;z-index:2}
+.zoom button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:800 20px/1 inherit;cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin:10px 0}
+.legend i{display:inline-block;width:26px;height:0;border-top:3px solid;vertical-align:4px;margin-right:6px}
+.pick{background:var(--card);border-radius:12px;padding:12px 14px;margin-top:10px;min-height:64px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.tot td{font-weight:800;border-top:2px solid var(--ink)}
+.bars{display:grid;gap:10px;margin:14px 0 22px}
+.bar{display:grid;grid-template-columns:52px 1fr 110px;gap:10px;align-items:center;font-size:14px}
+.track{height:26px;background:var(--card);border-radius:6px;position:relative;overflow:hidden}
+.fill{position:absolute;inset:0 auto 0 0;background:var(--ai);border-radius:6px}
+.fill.food{background:var(--mt);opacity:.85}
+.bar.on b{color:var(--mt)}
+.chk{list-style:none;padding:0;margin:0 0 22px}
+.chk li{border-top:1px solid var(--line)}
+.chk label{display:flex;gap:12px;padding:11px 0;cursor:pointer;align-items:flex-start}
+.chk input{width:22px;height:22px;flex:none;accent-color:var(--ai);margin-top:1px}
+.chk small{display:block;color:var(--mute);font-size:13px}
+.chk input:checked+span{opacity:.55}
+.prog{font-size:14px;color:var(--mute);margin:-6px 0 10px}
+.food{display:grid;gap:10px}
+.fcard{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.fcard h3{margin:0;font-size:17px}
+.fcard .jp{color:var(--mute);font-size:13px}
+.tag{display:inline-block;font-size:12px;font-weight:800;padding:1px 7px;border-radius:6px;background:var(--ai2);margin-right:4px}
+.warn{color:var(--mt);font-weight:600}
+.ph{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:12px 0;border-top:1px solid var(--line);align-items:center}
+.ph .ja{font-size:19px;font-weight:600}
+.ph .ko{color:var(--mute);font-size:14px}
+.ph button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 12px;font:600 14px inherit;min-height:44px;cursor:pointer;grid-row:span 2}
+.scroll{overflow-x:auto}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+[hidden]{display:none!important}
+@media(max-width:600px){.tl li{grid-template-columns:52px 1fr;gap:10px}.tl time{font-size:17px}.bar{grid-template-columns:40px 1fr 96px}table{font-size:13px}}
+@media(prefers-reduced-motion:no-preference){.fill{transition:width .5s ease}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="pass">
+   <div class="route" id="route"></div>
+   <div class="dd" id="dd">D-?<small>출발까지</small></div>
+   <div class="meta" id="meta"></div>
+  </div>
+  <div class="tier" id="tierBar"><span id="tierLabel"></span><div class="seg" role="group" id="seg"></div><span style="opacity:.8" id="tierNote"></span></div>
+ </div>
+</header>
+<nav><div class="wrap" id="tabs">
+ <a href="#schedule">일정</a><a href="#map">지도</a><a href="#budget">예산</a><a href="#prep">준비</a><a href="#food">식당</a><a href="#talk">회화</a><a href="#data">원본 데이터</a>
+</div></nav>
+<main class="wrap">
+ <section id="v-schedule">
+  <div class="days" id="days1"></div>
+  <h2 id="dayTitle"></h2><p class="sub" id="daySub"></p>
+  <div class="day-sum" id="daySum"></div>
+  <ol class="tl" id="tl"></ol>
+ </section>
+ <section id="v-map" hidden>
+  <div class="days" id="days2"></div>
+  <div class="fig" id="fig"><div class="zoom"><button id="zi" aria-label="확대">+</button><button id="zo" aria-label="축소">−</button><button id="zr" aria-label="처음 위치" style="font-size:14px">⟲</button></div><svg id="svg" role="img" aria-label="하루 동선 지도"></svg></div>
+  <div class="legend" id="legend"></div>
+  <div class="pick" id="pick"></div>
+ </section>
+ <section id="v-budget" hidden>
+  <h2 id="bTitle"></h2><p class="sub" id="bSub"></p>
+  <div class="bars" id="bars"></div>
+  <div class="scroll"><table id="btable"></table></div>
+  <p class="note" id="bNote"></p>
+ </section>
+ <section id="v-prep" hidden>
+  <h2>떠나기 전에 할 일</h2><p class="prog" id="prog"></p>
+  <div id="chk"></div>
+ </section>
+ <section id="v-food" hidden>
+  <h2 id="fTitle"></h2><p class="sub" id="fSub"></p>
+  <div class="food" id="foodList"></div>
+ </section>
+ <section id="v-talk" hidden>
+  <h2 id="tTitle"></h2><p class="sub">현지어 버튼을 누르면 복사됩니다. 화면을 직원에게 보여줘도 됩니다.</p>
+  <div id="ph"></div>
+ </section>
+ <section id="v-data" hidden>
+  <h2>이 앱을 만든 원본 데이터</h2><p class="sub">조사 단계에서 모은 행 그대로입니다. 위 탭들은 모두 이 표에서 만들어졌습니다.</p>
+  <div class="scroll"><table id="raw"></table></div>
+  <p class="note" id="dNote"></p>
+ </section>
+ <p class="note">여행 앱 샘플입니다. 예약과 결제는 하지 않습니다. 체크 표시는 이 기기 브라우저에만 저장됩니다.</p>
+</main>
+<script id="trip" type="application/json">{"id":"fuk-public","title":"후쿠오카 3박 4일 여행 앱 (샘플 코스)","from":{"code":"ICN","name":"인천"},"to":{"code":"FUK","name":"후쿠오카"},"colors":{"primary":"#22408f","accent":"#e2473f"},"meta":["1월 · 화~금 3박 4일 · 성인 2명 기준","인천 ↔ 후쿠오카","숙소: 하카타역 근처 비즈니스호텔"],"tierLabel":"식대 단계","tierNote":"하루 2인 기준 · 동선은 같고 식당만 바뀜","defaultTier":"B","tiers":[{"id":"A","label":"A 1.5만엔"},{"id":"B","label":"B 2만엔"},{"id":"C","label":"C 2.5만엔"}],"fx":{"unit":"엔","rate":8.4873,"asOf":"2026-10-30"},"lang":"ja","langName":"일본어","days":[{"date":"화요일","title":"도착 → 하카타·나카스 → 텐진·공원 → 나카스 저녁","sub":"지하철 1일권(640엔) 사는 날. 저녁 1차 예약 권장.","meal":{"A":13490,"B":19860,"C":24340}},{"date":"수요일","title":"온천 데이: 다자이후·유후인·벳푸 버스투어","sub":"투어 버스로 이동. 다자이후 이후 시각은 통상 투어 일정 기준(추정).","meal":{"A":14400,"B":19400,"C":24800}},{"date":"목요일","title":"이토시마 반나절 → 모모치하마 노을 → 텐진 저녁","sub":"1월 중순 일몰 17:35 무렵. 모모치→텐진 버스는 1일권 적용 안 됨.","meal":{"A":12400,"B":18000,"C":25000}},{"date":"금요일","title":"시장 → 텐진 쇼핑 → 점심 → 15:50 귀국","sub":"08:00 체크아웃, 짐은 호텔에 맡기고 시작.","meal":{"A":4600,"B":12960,"C":11600}}],"stops":[{"d":1,"t":"07:35","n":"후쿠오카공항 국제선","q":"福岡空港 国際線ターミナル","tier":"*","note":"입국 심사 후 6·7번 승차장 니시테츠 버스 (400엔, 20~25분)","lat":33.58482,"lng":130.44429},{"d":1,"t":"08:50","n":"숙소 (하카타역 근처, 짐 맡기기)","q":"博多駅","tier":"*","mode":"bus","note":"지하철 1일권 640엔 구매","lat":33.5902,"lng":130.4207,"ap":true},{"d":1,"t":"09:15","n":"하카타역 카페 아침","q":"博多駅","tier":"AC","mode":"walk","note":"모닝 700엔×2 (추정)","lat":33.5897,"lng":130.4207,"ap":true,"meal":true},{"d":1,"t":"09:15","n":"원조 하카타 멘타이주","q":"元祖博多めんたい重","tier":"B","mode":"subway","note":"멘타이주 1,980엔×2 · 07:00 오픈, 무휴","lat":33.5943,"lng":130.4068,"ap":true,"meal":true},{"d":1,"t":"10:15","n":"구시다 신사","q":"櫛田神社","tier":"*","mode":"walk","note":"가와바타 상점가 구경","lat":33.59307,"lng":130.41068},{"d":1,"t":"11:00","n":"캐널시티 하카타","q":"キャナルシティ博多","tier":"*","mode":"walk","note":"분수쇼 매시 정각","lat":33.58967,"lng":130.41114},{"d":1,"t":"12:00","n":"신신 라멘 텐진 본점","q":"博多らーめん ShinShin 天神本店","tier":"A","mode":"walk","note":"라멘 820엔×2 + 한입 교자 450엔 · 수요일·셋째 화 휴무","lat":33.5928,"lng":130.3975,"ap":true,"meal":true},{"d":1,"t":"12:00","n":"효탄스시 텐진","q":"ひょうたん寿司 天神","tier":"BC","mode":"walk","note":"B 런치 1,050엔×2 / C 오늘의 특선 2,970엔×2","lat":33.58963,"lng":130.39874,"meal":true},{"d":1,"t":"13:15","n":"오호리 공원","q":"大濠公園","tier":"*","mode":"subway","note":"호수 산책 · 텐진→오호리코엔 4분","lat":33.58612,"lng":130.37636},{"d":1,"t":"14:15","n":"니시 공원","q":"西公園 福岡","tier":"*","mode":"walk","note":"2026년 리뉴얼한 전망 테라스, 하카타만 사진","lat":33.59765,"lng":130.37549},{"d":1,"t":"15:30","n":"미뇽 텐진","q":"ミニヨン 天神","tier":"*","mode":"subway","note":"미니 크루아상 500엔×2 (추정)","lat":33.5905,"lng":130.399,"ap":true,"meal":true},{"d":1,"t":"16:15","n":"호텔 체크인·휴식","q":"博多駅","tier":"*","mode":"subway","note":"텐진→하카타 5분","lat":33.5902,"lng":130.4207,"ap":true},{"d":1,"t":"18:30","n":"모츠나베 오오야마 본점","q":"博多もつ鍋おおやま 本店","tier":"AB","mode":"subway","note":"A 1인 3,500엔 / B 1인 4,400엔 · 16:00~23:00 · 예약 권장","lat":33.5965,"lng":130.4072,"ap":true,"meal":true},{"d":1,"t":"18:30","n":"가와타로 나카스 본점","q":"河太郎 中洲本店","tier":"C","mode":"subway","note":"오징어 활어회 2,420엔 등, 1인 8,000엔 · 17:30~ · 활어회는 예약 불가","lat":33.5905,"lng":130.4057,"ap":true,"meal":true},{"d":1,"t":"20:30","n":"나카스 강변 야타이","q":"中洲 屋台","tier":"*","mode":"walk","note":"2차 야경 · A 1인 1,000엔 / B 2,000엔 · 비·강풍 시 휴무","lat":33.59027,"lng":130.40845,"meal":true},{"d":2,"t":"08:20","n":"투어 집합 (오리엔탈 호텔 1층 로손 앞)","q":"オリエンタルホテル福岡 博多ステーション","tier":"*","mode":"walk","note":"하카타역 아침 후 도보 5분 · 정확한 시간은 예약 후 안내","lat":33.5895,"lng":130.4195,"ap":true},{"d":2,"t":"09:30","n":"다자이후 텐만구","q":"太宰府天満宮","tier":"*","mode":"tour","note":"우메가에모치 200엔×2","lat":33.5215,"lng":130.5349,"ap":true},{"d":2,"t":"11:45","n":"유후인 유노츠보 거리","q":"由布院 湯の坪街道","tier":"*","mode":"tour","note":"점심 자유시간 · A 길거리 음식 1인 1,000엔","lat":33.265,"lng":131.362,"ap":true},{"d":2,"t":"11:50","n":"유후마부시 신 역앞점","q":"由布まぶし 心 駅前支店","tier":"BC","mode":"walk","note":"B 마부시 정식 약 2,500엔 / C 분고규 마부시 3,200엔 · 부정기 휴무, 품절 시 마감","lat":33.263,"lng":131.356,"ap":true,"meal":true},{"d":2,"t":"12:45","n":"긴린코 호수","q":"金鱗湖","tier":"*","mode":"walk","note":"","lat":33.26672,"lng":131.36904},{"d":2,"t":"14:45","n":"벳푸 가마도 지옥","q":"かまど地獄","tier":"*","mode":"tour","note":"족욕, 온천 달걀·라무네 300엔×2","lat":33.31645,"lng":131.47245},{"d":2,"t":"19:00","n":"철판 교자 鉄なべ 나카스 본점","q":"博多中洲餃子の店 鉄なべ 中洲本店","tier":"A","mode":"tour","note":"1인 3,000엔 + 2차 이자카야 2,000엔 · 월~목 17:00~24:00","lat":33.5925,"lng":130.4055,"ap":true,"meal":true},{"d":2,"t":"19:00","n":"하나미도리 하카타역앞점","q":"博多華味鳥 博多駅前店","tier":"BC","mode":"tour","note":"미즈타키 · B 1인 5,000엔 / C 와 코스 1인 7,000엔 · 17:00~23:00 · 예약 권장","lat":33.5915,"lng":130.418,"ap":true,"meal":true},{"d":3,"t":"08:00","n":"투어 집합 (오리엔탈 호텔 1층 로손 앞)","q":"オリエンタルホテル福岡 博多ステーション","tier":"*","mode":"walk","note":"08:20 출발, 약 5시간","lat":33.5895,"lng":130.4195,"ap":true},{"d":3,"t":"09:10","n":"토토로의 숲","q":"トトロの森 糸島","tier":"*","mode":"tour","note":"","lat":33.5935,"lng":130.1135,"ap":true},{"d":3,"t":"10:30","n":"야자수 그네","q":"ヤシの木ブランコ 糸島","tier":"*","mode":"tour","note":"","lat":33.602,"lng":130.18,"ap":true},{"d":3,"t":"11:30","n":"사쿠라이 후타미가우라 부부바위","q":"桜井二見ヶ浦","tier":"*","mode":"tour","note":"","lat":33.642,"lng":130.199,"ap":true},{"d":3,"t":"13:20","n":"이나바 우동 하카타 데이토스점","q":"因幡うどん 博多デイトス店","tier":"A","mode":"tour","note":"고보텐 우동 800엔×2","lat":33.59,"lng":130.421,"ap":true,"meal":true},{"d":3,"t":"13:20","n":"하카타 잇코샤 총본점","q":"博多一幸舎 総本店","tier":"B","mode":"tour","note":"아지타마 라멘 870엔 + 교자, 1인 1,100엔","lat":33.58824,"lng":130.41708,"meal":true},{"d":3,"t":"13:20","n":"원조 하카타 멘타이주","q":"元祖博多めんたい重","tier":"C","mode":"tour","note":"멘타이주 + 사이드, 1인 2,300엔","lat":33.5943,"lng":130.4068,"ap":true,"meal":true},{"d":3,"t":"15:15","n":"시사이드 모모치 해변공원","q":"シーサイドももち海浜公園","tier":"*","mode":"subway","note":"하카타→니시진, 걸어서 해변으로 · 카페 700엔×2 (추정)","lat":33.59487,"lng":130.35078},{"d":3,"t":"15:45","n":"후쿠오카 프린스호텔 모모치하마 라운지","q":"福岡プリンスホテル ももち浜","tier":"C","mode":"walk","note":"라운지 1인 2,000엔 (추정) · 2026년 3월 개업","lat":33.59346,"lng":130.35044,"meal":true},{"d":3,"t":"17:00","n":"후쿠오카 타워 노을","q":"福岡タワー","tier":"*","mode":"walk","note":"일몰 17:35 무렵","lat":33.59327,"lng":130.35149},{"d":3,"t":"19:00","n":"텐진 야타이 2곳 돌기","q":"天神 屋台","tier":"A","mode":"bus","note":"1인 4,000엔 · 비·강풍 시 휴무","lat":33.5915,"lng":130.3995,"ap":true,"meal":true},{"d":3,"t":"19:00","n":"야키토리 핫페이 가미진바시도리점","q":"焼とりの八兵衛 上人橋通り店","tier":"B","mode":"bus","note":"꼬치 + 술 1인 5,000엔 · 17:00~ 매일","lat":33.5845,"lng":130.399,"ap":true,"meal":true},{"d":3,"t":"19:00","n":"하카타 로바타 우오오토코","q":"博多炉端 魚男","tier":"C","mode":"bus","note":"노미호다이 14품 코스 1인 6,500엔 · 2인부터 예약 · 16:30~","lat":33.585,"lng":130.3965,"ap":true,"meal":true},{"d":3,"t":"21:00","n":"텐진 야타이 (2차)","q":"天神 屋台","tier":"B","mode":"walk","note":"1인 1,500엔","lat":33.5915,"lng":130.3995,"ap":true,"meal":true},{"d":4,"t":"08:30","n":"야나기바시 연합시장","q":"柳橋連合市場","tier":"A","mode":"walk","note":"체크아웃 후 도보 20분 · 아침은 하카타역 카페","lat":33.58306,"lng":130.40853,"meal":true},{"d":4,"t":"08:30","n":"야나기바시 식당 세이찬","q":"柳橋食堂せいちゃん","tier":"BC","mode":"walk","note":"해산물 덮밥 1,800엔×2 · 08:30 오픈, 일요일 휴무","lat":33.5831,"lng":130.4087,"ap":true,"meal":true},{"d":4,"t":"09:30","n":"텐진 지하상가","q":"天神地下街","tier":"*","mode":"walk","note":"","lat":33.58964,"lng":130.3997},{"d":4,"t":"10:15","n":"다이묘 골목 쇼핑","q":"大名 福岡市中央区","tier":"*","mode":"walk","note":"","lat":33.58926,"lng":130.39283},{"d":4,"t":"11:30","n":"하카타 잇코샤 총본점","q":"博多一幸舎 総本店","tier":"A","mode":"subway","note":"라멘 1,100엔×2","lat":33.58824,"lng":130.41708,"meal":true},{"d":4,"t":"11:30","n":"가와타로 하카타역점","q":"河太郎 博多駅店","tier":"B","mode":"subway","note":"오징어 활어회 정식 4,180엔×2","lat":33.59,"lng":130.4205,"ap":true,"meal":true},{"d":4,"t":"11:30","n":"모츠나베 오오야마 KITTE하카타","q":"博多もつ鍋おおやま KITTE博多","tier":"C","mode":"subway","note":"모츠나베 런치 + 맥주, 1인 3,000엔","lat":33.5893,"lng":130.4199,"ap":true,"meal":true},{"d":4,"t":"13:00","n":"하카타역 → 국제선 터미널 버스","q":"福岡空港 国際線ターミナル","tier":"*","mode":"bus","note":"12:45 호텔에서 짐 찾기 · 13:40 도착, 15:50 출발 → 17:20 인천","lat":33.58482,"lng":130.44429}],"budget":{"limit":1500000,"fixedLabel":"식비 제외","fixed":[["항공 (06:10 출발, 15:50 귀국)",880400],["숙소 하카타역 근처 호텔 3박",240694],["교통 (공항버스·지하철 1일권 2회·모모치 버스)",40400],["투어 (유후인·벳푸 92,000 + 이토시마 53,800)",145800],["eSIM + 여행자보험",60306]],"sub":"2인 총액, 원화. 환율 1엔 = 8.4873원 (2026-10-30). 예산 150만 원은 식비를 뺀 금액입니다.","note":"빠진 것: 후쿠오카 타워 입장료, 개인 쇼핑, 숙박세. 08:35 귀국편이면 식비 제외 소계가 1,216,400원으로 줄지만 4일째 관광을 못 합니다."},"food":{"A":{"krw":380995,"local":44890},"B":{"krw":595978,"local":70220},"C":{"krw":727701,"local":85740}},"foodNote":"영업시간·휴무는 2026-10-30 타베로그 한국어판 기준. 가기 전에 구글지도에서 한 번 더 확인하세요.","prep":[["예약 (직접)",[["항공 2인","06:10 출발 / 15:50 귀국 · 880,400원 (Trip.com)"],["하카타역 근처 호텔 3박","240,694원"],["유후인·벳푸 버스투어 (2일째)","Klook · 집합 시간은 예약 후 안내"],["이토시마 반나절 투어 (3일째)","08:00 오리엔탈 호텔 로손 앞"],["저녁 예약","A·B 오오야마 본점(1일째) · B·C 하나미도리(2일째) · C 가와타로(1일째)·우오오토코(3일째)"]]],["서류·결제",[["여권 유효기간 확인",""],["Visit Japan Web 입국 정보 등록","공항 입국 심사 줄이기"],["eSIM 구매·설치","출국 전 집에서 QR 설치"],["여행자보험",""],["엔화 현금","야타이·시장은 현금이 편함"]]],["짐",[["보조배터리 (기내 반입)",""],["접이식 우산","야타이는 비 오면 쉼"],["따뜻한 겉옷","1월 후쿠오카는 한낮에도 쌀쌀함"],["동전지갑","버스 요금·간식"]]],["현지에서",[["지하철 1일권 (1일째·3일째)","640엔"],["공항버스는 국제선 6·7번 승차장",""],["나카스 호객꾼 따라가지 않기","목록에 있는 가게만"]]]],"phrases":[["すみません","스미마센","저기요 / 죄송합니다"],["予約した〇〇です","요야쿠시타 ○○데스","예약한 ○○입니다"],["二人です","후타리데스","두 명이에요"],["おすすめは何ですか","오스스메와 난데스카","추천 메뉴가 뭔가요?"],["これをください","코레오 쿠다사이","이거 주세요"],["生ビール二つ","나마비루 후타츠","생맥주 두 잔"],["替え玉お願いします","카에다마 오네가이시마스","(라멘) 면 추가요"],["バリカタで","바리카타데","면은 아주 꼬들하게"],["お会計お願いします","오카이케이 오네가이시마스","계산할게요"],["カードは使えますか","카도와 츠카에마스카","카드 되나요?"],["荷物を預けてもいいですか","니모츠오 아즈케테모 이이데스카","짐 맡겨도 될까요?"],["〇〇駅はどこですか","○○에키와 도코데스카","○○역은 어디예요?"],["写真を撮ってもらえますか","샤신오 톳테 모라에마스카","사진 좀 찍어 주실래요?"],["免税できますか","멘제이 데키마스카","면세 되나요?"],["大丈夫です","다이조부데스","괜찮아요 (사양할 때)"]],"dataNote":"좌표: 실선 핀은 OpenStreetMap 지명 검색 결과, 점선 핀은 주소 기준 대략 위치(추정). 가격 출처: 타베로그 한국어판·Trip.com·Klook·trvlogue (2026-10-30 조회).","public":true}</script>
+<script>
+{
+const T=JSON.parse(document.getElementById('trip').textContent);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
+const cur=n=>Math.round(n).toLocaleString('ko-KR')+(T.fx?T.fx.unit:'');
+const gm=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+const MODE={walk:['도보','var(--mute)','2 5'],subway:['지하철','var(--ai)',''],train:['기차','#6a4bc4',''],bus:['버스','#1a9a8a',''],tour:['투어 버스','var(--mt)','8 6'],taxi:['택시','#c08a00','4 4'],car:['차','#c08a00',''],ferry:['배','#2f8fd8','10 4'],flight:['비행기','#888','1 6']};
+const S=T.stops.map((s,i)=>({...s,i,tier:s.tier||'*'}));
+const TIERS=T.tiers||[];const multi=TIERS.length>1;
+const store={get(k,d){try{const v=localStorage.getItem(T.id+'.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(T.id+'.'+k,JSON.stringify(v))}catch(e){}}};
+let tier=store.get('tier',T.defaultTier||(TIERS[0]&&TIERS[0].id)||'*');if(multi&&!TIERS.some(t=>t.id===tier))tier=TIERS[0].id;
+let day=1,done=store.get('done',{}),chk=store.get('chk',{});
+const fits=s=>s.tier==='*'||!multi||s.tier.split('').includes(tier);
+const stops=d=>S.filter(s=>s.d===d&&fits(s));
+const meal=(D)=>D.meal?(multi?D.meal[tier]:(D.meal['*']??Object.values(D.meal)[0])):null;
+// header
+$('route').innerHTML=`<span>${esc(T.from.code)}<small>${esc(T.from.name)}</small></span><span class="plane"></span><span>${esc(T.to.code)}<small>${esc(T.to.name)}</small></span>`;
+$('meta').innerHTML=T.meta.map(m=>`<span>${esc(m)}</span>`).join('');
+if(multi){$('tierLabel').textContent=T.tierLabel||'단계';$('tierNote').textContent=T.tierNote||'';
+ $('seg').innerHTML=TIERS.map(t=>`<button data-t="${esc(t.id)}" aria-pressed="${t.id===tier}">${esc(t.label)}</button>`).join('');}else $('tierBar').hidden=true;
+if(!T.start)$('dd').hidden=true;else{const p=T.start.split('-').map(Number),t=new Date(),a=new Date(t.getFullYear(),t.getMonth(),t.getDate()),b=new Date(p[0],p[1]-1,p[2]),n=Math.round((b-a)/864e5),L=T.days.length;
+ $('dd').firstChild.textContent=n>0?'D-'+n:n>-L?'여행 '+(1-n)+'일째':'다녀옴';if(n<=0&&n>-L)day=1-n;}
+function dayButtons(el){el.innerHTML=T.days.map((x,k)=>`<button data-d="${k+1}" aria-pressed="${k+1===day}"><b>${k+1}일째</b>${esc(x.date)}</button>`).join('');}
+function renderSchedule(){const D=T.days[day-1],L=stops(day),m=meal(D);dayButtons($('days1'));
+ $('dayTitle').textContent=`${day}일째 ${D.date} · ${D.title}`;$('daySub').textContent=D.sub||'';
+ $('daySum').innerHTML=(m!=null?`<span>이날 식대${multi?' ('+esc(tier)+')':''} <b>${cur(m)}</b>${T.fx&&T.fx.rate!==1?' ≈ '+won(m*T.fx.rate):''}</span>`:'')+`<span>장소 <b>${L.length}</b>곳</span>`;
+ $('tl').innerHTML=L.map((s,k)=>{const mv=MODE[s.mode];return `<li class="${done[s.i]?'done':''} ${s.meal?'meal':''}"><time>${esc(s.t)}</time><div><span class="n">${k+1}</span><h3>${esc(s.n)}</h3>
+  <p>${mv?`<span class="mv">${mv[0]}</span>`:''}${esc(s.note)}</p><p><a href="${gm(s.q||s.n)}" target="_blank" rel="noopener">구글지도 ↗</a></p>
+  <label><input type="checkbox" data-i="${s.i}" ${done[s.i]?'checked':''}>다녀옴</label></div></li>`}).join('');}
+// map
+const svg=$('svg'),fig=$('fig');let view=null,sel=null;
+const LAT0=S.reduce((a,s)=>a+s.lat,0)/S.length,K=Math.cos(LAT0*Math.PI/180);
+const PICK0='핀을 누르면 장소 정보가 나옵니다. 끌어서 움직이고 +/−로 확대합니다.';
+function fit(L){const la=L.map(s=>s.lat),lo=L.map(s=>s.lng);
+ return{cx:(Math.min(...lo)+Math.max(...lo))/2,cy:(Math.min(...la)+Math.max(...la))/2,span:Math.max((Math.max(...lo)-Math.min(...lo))*K,Math.max(...la)-Math.min(...la),0.01)*1.25};}
+function drawMap(){const L=stops(day);dayButtons($('days2'));if(!L.length){svg.innerHTML='';return}if(!view)view=fit(L);
+ const W=fig.clientWidth,H=fig.clientHeight,px=Math.min(W,H)/view.span;
+ const seen={};const pts=L.map(s=>{let x=W/2+(s.lng-view.cx)*K*px,y=H/2-(s.lat-view.cy)*px;const key=Math.round(x/14)+','+Math.round(y/14);const c=seen[key]=(seen[key]||0)+1;if(c>1){x+=(c-1)*16;y-=(c-1)*10}return[x,y]});
+ const kmPx=px/111,km=[0.2,0.5,1,2,5,10,20,50,100,200].find(c=>c*kmPx>70)||200;
+ let g=`<defs><pattern id="gr" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="currentColor" stroke-opacity=".07"/></pattern></defs><rect width="${W}" height="${H}" fill="url(#gr)" style="color:var(--ink)"/>`;
+ for(let i=1;i<L.length;i++){const m=MODE[L[i].mode]||MODE.walk,a=pts[i-1],b=pts[i];
+  g+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${m[1]}" stroke-width="${L[i].mode==='walk'?3:4}" stroke-dasharray="${m[2]}" stroke-linecap="round" opacity=".9"/>`;}
+ L.forEach((s,i)=>{const[x,y]=pts[i],on=sel===s.i,r=on?17:14;
+  g+=`<g data-i="${s.i}" style="cursor:pointer"><circle cx="${x}" cy="${y+2}" r="${r}" fill="#000" opacity=".15"/><circle cx="${x}" cy="${y}" r="${r}" fill="${on?'var(--mt)':'var(--ai)'}" stroke="var(--bg)" stroke-width="2.5" ${s.ap?'stroke-dasharray="3 3"':''}/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" pointer-events="none">${i+1}</text></g>`;});
+ g+=`<g transform="translate(14,${H-20})" style="color:var(--ink)"><line x1="0" y1="0" x2="${km*kmPx}" y2="0" stroke="currentColor" stroke-width="3"/><text x="0" y="-7" font-size="12" fill="currentColor">${km} km</text></g><text x="${W-14}" y="${H-14}" text-anchor="end" font-size="12" style="fill:var(--mute)">N ↑</text>`;
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
+ const used=[...new Set(L.slice(1).map(s=>s.mode))].filter(m=>MODE[m]);
+ $('legend').innerHTML=used.map(m=>`<span><i style="border-color:${MODE[m][1]};border-top-style:${MODE[m][2]?(m==='walk'?'dotted':'dashed'):'solid'}"></i>${MODE[m][0]}</span>`).join('')+(L.some(s=>s.ap)?'<span>점선 테두리 핀 = 위치 대략</span>':'');}
+function pick(i){sel=i;const s=S[i],k=stops(day).findIndex(x=>x.i===i)+1;
+ $('pick').innerHTML=`<b>${k}. ${esc(s.n)}</b> · ${esc(s.t)}<br><span style="color:var(--mute);font-size:14px">${esc(s.note)}${s.ap?' · 위치 대략':''}</span><br><a href="${gm(s.q||s.n)}" target="_blank" rel="noopener">구글지도에서 길찾기 ↗</a>`;drawMap();}
+let drag=null;
+fig.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const g=e.target.closest('g[data-i]');if(g){pick(+g.dataset.i);return}if(!view)return;drag={x:e.clientX,y:e.clientY,cx:view.cx,cy:view.cy};fig.setPointerCapture(e.pointerId);});
+fig.addEventListener('pointermove',e=>{if(!drag)return;const px=Math.min(fig.clientWidth,fig.clientHeight)/view.span;view.cx=drag.cx-(e.clientX-drag.x)/(px*K);view.cy=drag.cy+(e.clientY-drag.y)/px;drawMap();});
+fig.addEventListener('pointerup',()=>drag=null);fig.addEventListener('pointercancel',()=>drag=null);
+fig.addEventListener('wheel',e=>{if(!view)return;e.preventDefault();view.span*=e.deltaY>0?1.2:1/1.2;drawMap();},{passive:false});
+$('zi').onclick=()=>{if(view){view.span/=1.5;drawMap()}};$('zo').onclick=()=>{if(view){view.span*=1.5;drawMap()}};$('zr').onclick=()=>{view=null;drawMap()};
+const mapRO=new ResizeObserver(()=>{if(!$('v-map').hidden)drawMap()});mapRO.observe(fig);
+// budget
+function foodKrw(t){const f=T.food||{};const v=f[t]??f['*'];return v?v.krw:0}
+function renderBudget(){const B=T.budget||{},fixed=(B.fixed||[]).reduce((a,b)=>a+b[1],0),f=foodKrw(multi?tier:'*'),fy=(T.food||{})[multi?tier:'*'];
+ $('bTitle').textContent=`총 ${won(fixed+f)}${multi?` (${T.tierLabel||'단계'} ${tier} 기준)`:''}`;$('bSub').textContent=B.sub||'';
+ const ids=multi?TIERS.map(t=>t.id):['*'],max=fixed+Math.max(...ids.map(foodKrw));
+ $('bars').innerHTML=ids.map(t=>`<div class="bar ${t===tier||!multi?'on':''}"><b>${multi?esc(t):'합계'}</b><div class="track"><div class="fill" style="width:${fixed/max*100}%"></div><div class="fill food" style="left:${fixed/max*100}%;width:${foodKrw(t)/max*100}%"></div></div><span style="text-align:right;font-variant-numeric:tabular-nums">${won(fixed+foodKrw(t))}</span></div>`).join('')+
+ `<div style="font-size:13px;color:var(--mute)"><span style="color:var(--ai)">■</span> ${esc(B.fixedLabel||'식비 제외')} ${won(fixed)}${B.limit?` (예산 ${won(B.limit)} 중 ${won(B.limit-fixed)} 남음)`:''} · <span style="color:var(--mt)">■</span> 식비</div>`;
+ $('btable').innerHTML=`<tr><th>항목</th><th class="r">금액</th></tr>`+(B.fixed||[]).map(r=>`<tr><td>${esc(r[0])}</td><td class="r">${won(r[1])}</td></tr>`).join('')+
+ `<tr class="tot"><td>소계 (${esc(B.fixedLabel||'식비 제외')})</td><td class="r">${won(fixed)}</td></tr>`+
+ (fy?`<tr><td>식비${multi?' '+esc(tier):''}${fy.local?' · '+cur(fy.local):''}</td><td class="r">${won(f)}</td></tr>`:'')+
+ T.days.map((D,k)=>meal(D)!=null?`<tr><td style="padding-left:20px;color:var(--mute)">${k+1}일째 ${esc(D.date)}</td><td class="r" style="color:var(--mute)">${cur(meal(D))}</td></tr>`:'').join('')+
+ `<tr class="tot"><td>총합</td><td class="r">${won(fixed+f)}</td></tr>`;$('bNote').textContent=B.note||'';}
+function renderPrep(){let n=0,all=0;
+ $('chk').innerHTML=T.prep.map((grp,gi)=>`<h3 style="margin:14px 0 4px;font-size:16px">${esc(grp[0])}</h3><ul class="chk">`+grp[1].map((it,ii)=>{const id=gi+'-'+ii;all++;if(chk[id])n++;return `<li><label><input type="checkbox" data-c="${id}" ${chk[id]?'checked':''}><span>${esc(it[0])}${it[1]?`<small>${esc(it[1])}</small>`:''}</span></label></li>`}).join('')+'</ul>').join('');
+ $('prog').textContent=`${all}개 중 ${n}개 완료`;}
+function renderFood(){const L=S.filter(s=>s.meal&&fits(s));$('fTitle').textContent=`${multi?(T.tierLabel||'단계')+' '+tier+' ':''}식당·먹거리 ${L.length}곳`;$('fSub').textContent=T.foodNote||'';
+ $('foodList').innerHTML=L.map(s=>`<div class="fcard"><span class="tag">${s.d}일째 ${esc(s.t)}</span><h3>${esc(s.n)}</h3><div class="jp">${esc(s.q||'')}</div><p style="margin:6px 0 4px;font-size:14px">${esc(s.note).replace(/(예약[^·]*|휴무[^·]*|품절[^·]*|휴업[^·]*)/g,'<span class="warn">$1</span>')}</p><a href="${gm(s.q||s.n)}" target="_blank" rel="noopener">구글지도 ↗</a></div>`).join('');}
+function renderTalk(){$('tTitle').textContent=`바로 쓰는 ${T.langName||'현지어'} ${T.phrases.length}마디`;
+ $('ph').innerHTML=T.phrases.map((p,i)=>`<div class="ph"><div class="ja" lang="${esc(T.lang||'')}">${esc(p[0])}</div><button data-p="${i}">복사</button><div class="ko">${esc(p[1])} · ${esc(p[2])}</div></div>`).join('');}
+function renderRaw(){$('raw').innerHTML=`<tr><th>day</th><th>time</th><th>name</th><th>query</th><th>tier</th><th>move</th><th class="r">lat</th><th class="r">lng</th><th>geo</th></tr>`+S.map(s=>`<tr><td>${s.d}</td><td>${esc(s.t)}</td><td>${esc(s.n)}</td><td>${esc(s.q||'')}</td><td>${s.tier==='*'?'all':esc(s.tier)}</td><td>${esc(s.mode||'-')}</td><td class="r">${(+s.lat).toFixed(4)}</td><td class="r">${(+s.lng).toFixed(4)}</td><td>${s.ap?'approx':'osm'}</td></tr>`).join('');$('dNote').textContent=T.dataNote||'';}
+const VIEWS=['schedule','map','budget','prep','food','talk','data'];
+function show(){let v=location.hash.slice(1);if(!VIEWS.includes(v))v=store.get('view','schedule');
+ VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);document.querySelectorAll('#tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'));store.set('view',v);render(v);}
+function render(v){v=v||VIEWS.find(x=>!$('v-'+x).hidden);({schedule:renderSchedule,map:()=>requestAnimationFrame(drawMap),budget:renderBudget,prep:renderPrep,food:renderFood,talk:renderTalk,data:renderRaw})[v]();}
+window.addEventListener('hashchange',show);
+$('pick').textContent=PICK0;
+document.addEventListener('click',e=>{const sb=e.target.closest('.seg button');if(sb){tier=sb.dataset.t;store.set('tier',tier);document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===sb));sel=null;view=null;$('pick').textContent=PICK0;render();return}
+ const d=e.target.closest('.days button');if(d){day=+d.dataset.d;view=null;sel=null;$('pick').textContent=PICK0;render();return}
+ const p=e.target.closest('[data-p]');if(p){const t=T.phrases[+p.dataset.p][0];Promise.resolve().then(()=>navigator.clipboard.writeText(t)).then(()=>{p.textContent='복사됨'},()=>{p.textContent='길게 눌러 복사'});setTimeout(()=>p.textContent='복사',1500);}});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.i){done[t.dataset.i]=t.checked;store.set('done',done);t.closest('li').classList.toggle('done',t.checked);}
+ if(t.dataset.c){chk[t.dataset.c]=t.checked;store.set('chk',chk);renderPrep();}});
+show();
+}
+</script>
+</body>
+</html>
