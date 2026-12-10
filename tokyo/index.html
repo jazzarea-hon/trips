@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>도쿄 3박 4일 혼자 여행 앱 (100만 원 샘플 코스)</title>
+<meta name="claude:search" content="도쿄 여행 일정을 폰에서 보는 앱. 날짜별 시간표, 번호 핀 동선 지도, 예산, 준비 체크리스트, 식당, 현지어 회화를 탭으로 본다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 친한 친구가 짜 준 여행 수첩 — 짧고 확실하게, 지금 할 일 먼저.
+   IDEA: 탑승권 + 일정표. 맨 위 색 띠는 탑승권 머리, 아래는 넘기는 수첩 장.
+   PICTURE: 큰 시각이 매달린 하루 시간표, 지도 탭은 번호 핀과 이동선을 직접 그린 동선도.
+   COLOUR/TYPE: 여행지 주색(--ai) + 흰 종이 + 포인트(--mt). Gothic A1 800/600/400.
+   LAYOUT: 상단 띠(목적지·D-day·단계) → 탭 → 내용 한 단. 600px 이하는 한 줄씩. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1424);--ink:light-dark(#141824,#e8ebf5);--mute:light-dark(#5d6375,#9aa2b8);
+--ai:#1d1d3b;--ai2:light-dark(#eef1f8,#18203a);--line:light-dark(#dfe3ec,#273049);
+--mt:#e85d9c;--card:light-dark(#f6f7fa,#151c30)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gothic A1",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--ai)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) a{color:#9db4ff}}:root[data-theme=dark] a{color:#9db4ff}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(4vw,14px)}
+header{background:var(--ai);color:#fff;padding:22px 0 0}
+.pass{display:grid;grid-template-columns:1fr auto;gap:8px 16px;align-items:end}
+.route{display:flex;align-items:center;gap:10px;font-weight:800;font-size:clamp(30px,7vw,48px);line-height:1.05}
+.route small{display:block;font-size:13px;font-weight:600;opacity:.75}
+.plane{flex:1;max-width:120px;height:2px;background:repeating-linear-gradient(90deg,#fff8 0 6px,transparent 6px 11px);position:relative}
+.plane::after{content:"";position:absolute;right:-4px;top:-5px;border:6px solid transparent;border-left:10px solid #fff}
+.dd{text-align:right;font-weight:800;font-size:clamp(26px,6vw,40px);line-height:1}
+.dd small{display:block;font-size:13px;font-weight:600;opacity:.75}
+.meta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;opacity:.9;padding:10px 0 14px;border-bottom:2px dashed #ffffff55}
+.tier{display:flex;align-items:center;gap:10px;padding:12px 0 14px;flex-wrap:wrap;font-size:14px}
+.seg{display:inline-flex;background:#ffffff22;border-radius:999px;padding:3px}
+.seg button{border:0;background:none;color:#fff;font:600 15px/1 inherit;padding:10px 16px;border-radius:999px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:#1b2440}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;overflow-x:auto;gap:2px;scrollbar-width:none}
+nav a{flex:none;padding:14px 12px;text-decoration:none;color:var(--mute);font-weight:600;border-bottom:3px solid transparent;min-height:48px}
+nav a[aria-current=page]{color:var(--ink);border-color:var(--mt)}
+main{padding:18px 0 60px}
+h2{font-size:24px;line-height:1.2;margin:8px 0 4px;text-wrap:balance}
+.sub{color:var(--mute);font-size:14px;margin:0 0 14px}
+.days{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px}
+.days button{flex:none;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:8px 14px;font:600 14px/1.3 inherit;cursor:pointer;min-height:44px;text-align:left}
+.days button b{display:block;font-size:16px}
+.days button[aria-pressed=true]{border-color:var(--ai);background:var(--ai2)}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.tl time{font-weight:800;font-size:20px;line-height:1.2;white-space:nowrap}
+.tl .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ai);color:#fff;font-size:12px;font-weight:800;margin-right:6px;vertical-align:2px}
+.tl h3{display:inline;font-size:17px;margin:0}
+.tl p{margin:3px 0 0;color:var(--mute);font-size:14px}
+.tl .meal h3::before{content:"식사 ";color:var(--mt);font-size:13px}
+.tl label{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute);margin-top:6px;cursor:pointer;width:max-content}
+.tl input{width:18px;height:18px;accent-color:var(--ai)}
+.tl li.done h3{text-decoration:line-through;opacity:.6}
+.mv{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;margin-right:6px;background:var(--card);white-space:nowrap}
+.day-sum{display:flex;gap:16px;flex-wrap:wrap;background:var(--card);border-radius:12px;padding:12px 14px;font-size:14px;margin:6px 0 4px}
+.day-sum b{font-size:18px}
+.fig{position:relative;height:min(62vh,520px);min-height:340px;border-radius:14px;overflow:hidden;background:var(--ai2);touch-action:none;border:1px solid var(--line)}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.zoom{position:absolute;right:10px;top:10px;display:grid;gap:6px;z-index:2}
+.zoom button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:800 20px/1 inherit;cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin:10px 0}
+.legend i{display:inline-block;width:26px;height:0;border-top:3px solid;vertical-align:4px;margin-right:6px}
+.pick{background:var(--card);border-radius:12px;padding:12px 14px;margin-top:10px;min-height:64px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.tot td{font-weight:800;border-top:2px solid var(--ink)}
+.bars{display:grid;gap:10px;margin:14px 0 22px}
+.bar{display:grid;grid-template-columns:52px 1fr 110px;gap:10px;align-items:center;font-size:14px}
+.track{height:26px;background:var(--card);border-radius:6px;position:relative;overflow:hidden}
+.fill{position:absolute;inset:0 auto 0 0;background:var(--ai);border-radius:6px}
+.fill.food{background:var(--mt);opacity:.85}
+.bar.on b{color:var(--mt)}
+.chk{list-style:none;padding:0;margin:0 0 22px}
+.chk li{border-top:1px solid var(--line)}
+.chk label{display:flex;gap:12px;padding:11px 0;cursor:pointer;align-items:flex-start}
+.chk input{width:22px;height:22px;flex:none;accent-color:var(--ai);margin-top:1px}
+.chk small{display:block;color:var(--mute);font-size:13px}
+.chk input:checked+span{opacity:.55}
+.prog{font-size:14px;color:var(--mute);margin:-6px 0 10px}
+.food{display:grid;gap:10px}
+.fcard{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.fcard h3{margin:0;font-size:17px}
+.fcard .jp{color:var(--mute);font-size:13px}
+.tag{display:inline-block;font-size:12px;font-weight:800;padding:1px 7px;border-radius:6px;background:var(--ai2);margin-right:4px}
+.warn{color:var(--mt);font-weight:600}
+.ph{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:12px 0;border-top:1px solid var(--line);align-items:center}
+.ph .ja{font-size:19px;font-weight:600}
+.ph .ko{color:var(--mute);font-size:14px}
+.ph button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 12px;font:600 14px inherit;min-height:44px;cursor:pointer;grid-row:span 2}
+.scroll{overflow-x:auto}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+[hidden]{display:none!important}
+@media(max-width:600px){.tl li{grid-template-columns:52px 1fr;gap:10px}.tl time{font-size:17px}.bar{grid-template-columns:40px 1fr 96px}table{font-size:13px}}
+@media(prefers-reduced-motion:no-preference){.fill{transition:width .5s ease}}
+</style>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><meta name="theme-color" content="#1d1d3b"><meta name="apple-mobile-web-app-capable" content="yes">
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="pass">
+   <div class="route" id="route"></div>
+   <div class="dd" id="dd">D-?<small>출발까지</small></div>
+   <div class="meta" id="meta"></div>
+  </div>
+  <div class="tier" id="tierBar"><span id="tierLabel"></span><div class="seg" role="group" id="seg"></div><span style="opacity:.8" id="tierNote"></span></div>
+ </div>
+</header>
+<nav><div class="wrap" id="tabs">
+ <a href="#schedule">일정</a><a href="#map">지도</a><a href="#budget">예산</a><a href="#prep">준비</a><a href="#food">식당</a><a href="#talk">회화</a><a href="#data">원본 데이터</a>
+</div></nav>
+<main class="wrap">
+ <section id="v-schedule">
+  <div class="days" id="days1"></div>
+  <h2 id="dayTitle"></h2><p class="sub" id="daySub"></p>
+  <div class="day-sum" id="daySum"></div>
+  <ol class="tl" id="tl"></ol>
+ </section>
+ <section id="v-map" hidden>
+  <div class="days" id="days2"></div>
+  <div class="fig" id="fig"><div class="zoom"><button id="zi" aria-label="확대">+</button><button id="zo" aria-label="축소">−</button><button id="zr" aria-label="처음 위치" style="font-size:14px">⟲</button><button id="zt" aria-label="배경 지도 켜기/끄기" aria-pressed="true" style="font-size:12px" hidden>지도</button></div><svg id="svg" role="img" aria-label="하루 동선 지도"></svg></div>
+  <div class="legend" id="legend"></div>
+  <div class="pick" id="pick"></div>
+ </section>
+ <section id="v-budget" hidden>
+  <h2 id="bTitle"></h2><p class="sub" id="bSub"></p>
+  <div class="bars" id="bars"></div>
+  <div class="scroll"><table id="btable"></table></div>
+  <p class="note" id="bNote"></p>
+ </section>
+ <section id="v-prep" hidden>
+  <h2>떠나기 전에 할 일</h2><p class="prog" id="prog"></p>
+  <div id="chk"></div>
+ </section>
+ <section id="v-food" hidden>
+  <h2 id="fTitle"></h2><p class="sub" id="fSub"></p>
+  <div class="food" id="foodList"></div>
+ </section>
+ <section id="v-talk" hidden>
+  <h2 id="tTitle"></h2><p class="sub">현지어 버튼을 누르면 복사됩니다. 화면을 직원에게 보여줘도 됩니다.</p>
+  <div id="ph"></div>
+ </section>
+ <section id="v-data" hidden>
+  <h2>이 앱을 만든 원본 데이터</h2><p class="sub">조사 단계에서 모은 행 그대로입니다. 위 탭들은 모두 이 표에서 만들어졌습니다.</p>
+  <div class="scroll"><table id="raw"></table></div>
+  <p class="note" id="dNote"></p>
+ </section>
+ <p class="note">여행 앱 샘플입니다. 예약과 결제는 하지 않습니다. 체크 표시는 이 기기 브라우저에만 저장됩니다. 브라우저 메뉴에서 "홈 화면에 추가"를 하면 앱처럼 열리고, 한 번 열어 둔 내용은 인터넷 없이도 보입니다.</p>
+</main>
+<script id="trip" type="application/json">{"id":"tyo-public","title":"도쿄 3박 4일 혼자 여행 앱 (100만 원 샘플 코스)","short":"도쿄","from":{"code":"ICN","name":"인천"},"to":{"code":"TYO","name":"도쿄"},"colors":{"primary":"#1d1d3b","accent":"#e85d9c"},"meta":["1월 · 토~화 3박 4일 · 1인 기준","인천 ↔ 도쿄(나리타) · 예산 100만 원 · 식비 최저","숙소: 우에노 근처 캡슐호텔"],"tierLabel":"식비","tierNote":"체인점·편의점 위주 · 하루 약 2,000엔","defaultTier":"*","tiers":[{"id":"*","label":"최저"}],"fx":{"unit":"엔","rate":8.1993,"asOf":"2026-12-10"},"lang":"ja","langName":"일본어","stay":{"n":"숙소 (우에노 근처)","q":"上野駅","lat":35.7138,"lng":139.7773,"mode":"subway"},"pwa":true,"days":[{"date":"토요일","title":"나리타 도착 → 우에노 → 아사쿠사·스카이트리 → 아메요코","sub":"지하철 72시간권은 아사쿠사 가기 전 첫 개찰 때부터 시작. 게이세이선은 권 밖이라 따로 냄.","meal":{"*":1800}},{"date":"일요일","title":"메이지신궁 → 하라주쿠 → 시부야 → 도쿄도청 전망대 → 신주쿠","sub":"일요일이라 하라주쿠·시부야가 붐빔. 도청 전망대는 무료.","meal":{"*":2000}},{"date":"월요일","title":"츠키지 장외시장 → 긴자 → 도쿄역 → 아키하바라 → 야나카 일몰","sub":"츠키지는 아침 일찍(대부분 14시 전 마감). 일몰 약 16:58.","meal":{"*":2200}},{"date":"화요일","title":"새벽 출발 → 나리타 → 11:00 귀국","sub":"07:20 게이세이 우에노 출발 열차를 타야 여유 있음.","meal":{"*":700}}],"stops":[{"d":1,"t":"09:40","n":"나리타공항 제3터미널","q":"成田空港 第3ターミナル","tier":"*","mode":"","note":"입국 후 셔틀버스·도보로 제2터미널역 → 게이세이 본선 특급/액세스특급 (1,240엔, 약 1시간 20분)","lat":35.7738,"lng":140.387,"ap":true},{"d":1,"t":"11:10","n":"게이세이 우에노역","q":"京成上野駅","tier":"*","mode":"train","note":"지하철 72시간권(2,000엔)은 우에노역 도쿄메트로 매표기·관광안내소에서 구매","lat":35.7113,"lng":139.7737},{"d":1,"t":"11:30","n":"숙소 (우에노 근처, 짐 맡기기)","q":"上野駅","tier":"*","mode":"walk","note":"체크인 전 짐 보관 가능 여부는 숙소에 미리 확인","lat":35.7138,"lng":139.7773,"ap":true},{"d":1,"t":"12:15","n":"후지소바 (점심)","q":"名代 富士そば 浅草店","tier":"*","mode":"subway","note":"가케소바·모리소바 400~500엔 (추정) · 체인점, 대부분 연중무휴","lat":35.7113,"lng":139.7966,"ap":true,"meal":true},{"d":1,"t":"13:00","n":"센소지·나카미세","q":"浅草寺","tier":"*","mode":"walk","note":"무료 · 본당 06:30~17:00 (10~3월)","lat":35.7148,"lng":139.7967},{"d":1,"t":"14:30","n":"스미다강 건너 스카이트리 외관","q":"東京スカイツリー","tier":"*","mode":"walk","note":"아즈마바시 건너 도보 20분 · 전망대는 유료라 외관만","lat":35.7101,"lng":139.8107},{"d":1,"t":"16:30","n":"우에노공원","q":"上野恩賜公園","tier":"*","mode":"subway","note":"무료 · 시노바즈 연못","lat":35.7146,"lng":139.7732},{"d":1,"t":"17:30","n":"아메요코 시장","q":"アメ横商店街","tier":"*","mode":"walk","note":"간식·과일꼬치 구경 (간식비 하루 300엔 안에서)","lat":35.71,"lng":139.7745},{"d":1,"t":"18:30","n":"히다카야 (저녁)","q":"日高屋 上野","tier":"*","mode":"walk","note":"중화소바·야채탄멘 400~700엔 (추정) · 체인점","lat":35.7095,"lng":139.775,"ap":true,"meal":true},{"d":2,"t":"08:00","n":"마츠야 (아침 정식)","q":"松屋 上野","tier":"*","mode":"","note":"아침 정식 450엔 안팎 (추정) · 체인점, 24시간 지점 많음","lat":35.7138,"lng":139.7773,"ap":true,"meal":true},{"d":2,"t":"09:30","n":"메이지신궁","q":"明治神宮","tier":"*","mode":"subway","note":"무료 · 지요다선 메이지진구마에역","lat":35.6764,"lng":139.6993},{"d":2,"t":"11:00","n":"하라주쿠 다케시타도리","q":"竹下通り","tier":"*","mode":"walk","note":"구경만","lat":35.6715,"lng":139.7031},{"d":2,"t":"12:30","n":"스키야 규동 (점심)","q":"すき家 渋谷","tier":"*","mode":"walk","note":"규동 보통 500~550엔 (추정) · 체인점","lat":35.66,"lng":139.699,"ap":true,"meal":true},{"d":2,"t":"13:30","n":"시부야 스크램블 교차로","q":"渋谷スクランブル交差点","tier":"*","mode":"walk","note":"무료","lat":35.6595,"lng":139.7005},{"d":2,"t":"14:30","n":"미야시타파크","q":"MIYASHITA PARK","tier":"*","mode":"walk","note":"옥상 공원 무료","lat":35.6618,"lng":139.702},{"d":2,"t":"16:30","n":"도쿄도청 전망대","q":"東京都庁 展望室","tier":"*","mode":"subway","note":"무료 · 09:30~22:00 · 북·남 전망실 휴관일이 다름(방문 전 확인) · 일몰 약 16:55","lat":35.6896,"lng":139.6922},{"d":2,"t":"18:30","n":"사이제리야 (저녁)","q":"サイゼリヤ 新宿","tier":"*","mode":"walk","note":"밀라노풍 도리아 300엔대 + 사이드 (합계 700엔, 추정) · 체인점","lat":35.692,"lng":139.7,"ap":true,"meal":true},{"d":2,"t":"19:30","n":"오모이데요코초 구경","q":"思い出横丁","tier":"*","mode":"walk","note":"골목 구경만 (가게는 자릿세가 붙기도 함)","lat":35.6932,"lng":139.6992},{"d":3,"t":"08:00","n":"편의점 아침","q":"上野駅","tier":"*","mode":"","note":"오니기리 2개 + 음료 400엔 (추정)","lat":35.7138,"lng":139.7773,"ap":true,"meal":true},{"d":3,"t":"09:00","n":"츠키지 장외시장","q":"築地場外市場","tier":"*","mode":"subway","note":"히비야선 이리야역 → 츠키지역 한 번에 · 일·공휴일·일부 수요일 휴무, 월요일 영업","lat":35.6655,"lng":139.7707},{"d":3,"t":"10:30","n":"츠키지 길거리 음식 (점심 겸)","q":"築地場外市場","tier":"*","mode":"walk","note":"다마고야키 꼬치·주먹밥 등 600엔 (추정)","lat":35.665,"lng":139.7712,"ap":true,"meal":true},{"d":3,"t":"11:30","n":"긴자 거리","q":"銀座四丁目交差点","tier":"*","mode":"walk","note":"구경만","lat":35.6717,"lng":139.765},{"d":3,"t":"13:00","n":"도쿄역 마루노우치 역사","q":"東京駅 丸の内駅舎","tier":"*","mode":"walk","note":"무료 · 맞은편 KITTE 옥상정원 무료","lat":35.6812,"lng":139.766},{"d":3,"t":"14:30","n":"아키하바라","q":"秋葉原駅","tier":"*","mode":"subway","note":"히비야선 아키하바라역","lat":35.6984,"lng":139.7731},{"d":3,"t":"16:15","n":"야나카긴자 · 유야케단단","q":"谷中銀座商店街","tier":"*","mode":"subway","note":"지요다선 센다기역 · 계단 위에서 일몰(약 16:58) · 상점 대부분 18시쯤 닫음","lat":35.7275,"lng":139.766},{"d":3,"t":"17:45","n":"닛포리 라멘·정식 (저녁)","q":"日暮里駅","tier":"*","mode":"walk","note":"체인 라멘·정식 900엔 (추정)","lat":35.728,"lng":139.771,"ap":true,"meal":true},{"d":4,"t":"07:00","n":"편의점 아침 · 체크아웃","q":"上野駅","tier":"*","mode":"","note":"오니기리 + 음료 400엔 (추정) · 남은 간식비 300엔","lat":35.7138,"lng":139.7773,"ap":true,"meal":true},{"d":4,"t":"07:20","n":"게이세이 우에노역","q":"京成上野駅","tier":"*","mode":"walk","note":"특급/액세스특급 1,240엔 · 제2터미널역에서 제3터미널까지 도보·셔틀 약 15분","lat":35.7113,"lng":139.7737},{"d":4,"t":"08:45","n":"나리타공항 제3터미널","q":"成田空港 第3ターミナル","tier":"*","mode":"train","note":"11:00 귀국편 → 인천 13:30 · 터미널은 예약 확인서로 다시 확인","lat":35.7738,"lng":140.387,"ap":true}],"budget":{"limit":1000000,"fixedLabel":"식비 제외","fixed":[["항공 LCC 직항 (오전 출발 / 오전 귀국, 수하물 15kg) (Trip.com)",376500],["숙소 우에노 근처 캡슐호텔 3박 (Booking.com)",67796],["게이세이선 나리타 ↔ 우에노 왕복 2,480엔",20334],["지하철 Tokyo Subway Ticket 72시간 2,000엔",16399],["eSIM Airalo 일본 5일 $15 (추정 환산)",22000],["여행자보험 (대표 요금)",7400],["입장료·예비비 2,000엔",16399]],"sub":"1인 총액, 원화. 환율 1엔 = 8.1993원 (2026-12-10). 예산 100만 원 안에서 식비까지 합쳐도 약 42만 원이 남습니다.","note":"빠진 것: 개인 쇼핑, 숙박세. 귀국편 위탁 수하물 포함 여부는 예약 화면에서 확인. 남는 돈 업그레이드: 1인실(+4.6만), 스카이라이너(+2.2만), 스시 한 끼(+3.3만)."},"food":{"*":{"krw":54935,"local":6700}},"foodNote":"식당 가격은 체인점 메뉴 기준 대략값(추정)으로, 지점별로 다릅니다. 지도 위치는 체인 지점 대략 위치. 2026-12-10 정리.","prep":[["예약 (직접)",[["항공 Trip.com","1일째 오전 출발편 → 나리타 09:40 / 4일째 11:00 귀국편 → 인천 13:30 · 376,500원 · 귀국편 수하물 확인"],["숙소 우에노 근처 캡슐호텔 3박","67,796원 · 혼성 다인실(캡슐형) · 짐 보관 가능 시간 문의"],["eSIM Airalo 일본 5일","$15 · 3일권은 4일 여행에 모자람"],["여행자보험","출국 전날까지"]]],["서류·결제",[["여권 유효기간 확인",""],["Visit Japan Web 등록","입국 심사·세관 QR"],["엔화 현금 1~2만 엔","시장·소액 결제용"],["교통카드 (Suica/PASMO 또는 모바일)","게이세이선·편의점용"]]],["짐",[["패딩·장갑","1월 말 아침 0~3도"],["보조배터리 (기내 반입)",""],["슬리퍼·귀마개","캡슐 숙소용"],["작은 자물쇠","사물함용"]]],["현지에서",[["72시간권은 지하철만","JR(야마노테선)·게이세이선은 안 됨"],["츠키지는 오전에","오후엔 가게가 닫음"],["4일째 아침 07:20 열차","늦으면 스카이라이너(2,580엔대)로"]]]],"phrases":[["すみません","스미마센","저기요 / 실례합니다"],["ひとりです","히토리데스","한 명이에요"],["これをください","코레오 쿠다사이","이거 주세요"],["食券はどこで買いますか","숏켄와 도코데 카이마스카","식권은 어디서 사요?"],["並盛でお願いします","나미모리데 오네가이시마스","보통 사이즈로 주세요"],["持ち帰りで","모치카에리데","포장이요"],["お会計お願いします","오카이케이 오네가이시마스","계산해 주세요"],["カードは使えますか","카도와 츠카에마스카","카드 되나요?"],["温めてください","아타타메테 쿠다사이","(편의점) 데워 주세요"],["袋はいりません","후쿠로와 이리마센","봉투 필요 없어요"],["〜駅はどこですか","~에키와 도코데스카","~역은 어디예요?"],["荷物を預けられますか","니모츠오 아즈케라레마스카","짐 맡길 수 있나요?"],["写真を撮ってもいいですか","샤신오 톳테모 이이데스카","사진 찍어도 되나요?"],["免税できますか","멘제이 데키마스카","면세 되나요?"],["大丈夫です","다이조부데스","괜찮아요 (거절)"]],"dataNote":"좌표는 주요 장소 공개 좌표, 식당은 체인 지점 대략 위치(점선 핀). 항공·숙소·교통 가격은 2026-12-10 Trip.com·Google 항공편·Booking.com·게이세이·도쿄메트로 기준.","public":true}</script>
+<script>
+{
+const T=JSON.parse(document.getElementById('trip').textContent);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
+const cur=n=>Math.round(n).toLocaleString('ko-KR')+(T.fx?T.fx.unit:'');
+const gm=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+// 구글지도 길찾기 링크. 이동수단 → 구글 travelmode (비행기는 길찾기 없음)
+const TM={walk:'walking',subway:'transit',train:'transit',bus:'transit',ferry:'transit',taxi:'driving',car:'driving',tour:'driving'};
+const pq=s=>encodeURIComponent(s.q||s.n);
+const gdir=(a,b)=>'https://www.google.com/maps/dir/?api=1&origin='+pq(a)+'&destination='+pq(b)+(TM[b.mode]?'&travelmode='+TM[b.mode]:'');
+// 하루 전체: 경유지는 링크 하나에 9곳까지라 11곳씩 나눈다 (경유지가 있으면 대중교통 길찾기가 안 돼서 차 기준)
+const gday=L=>{const out=[],n=Math.ceil((L.length-1)/10),step=Math.ceil((L.length-1)/n);for(let i=0;i<L.length-1;i+=step){const c=L.slice(i,i+step+1);out.push('https://www.google.com/maps/dir/?api=1&origin='+pq(c[0])+'&destination='+pq(c[c.length-1])+(c.length>2?'&waypoints='+c.slice(1,-1).map(pq).join('%7C'):''));}return out;};
+// 숙소 (선택): 지도에 집 모양 핀, 날짜마다 "숙소에서 출발 / 숙소로 가는 길" 길찾기
+const STAY=T.stay&&typeof T.stay.lat==='number'&&typeof T.stay.lng==='number'?T.stay:null;
+const gto=(a,b,tm)=>'https://www.google.com/maps/dir/?api=1&origin='+pq(a)+'&destination='+pq(b)+(tm?'&travelmode='+tm:'');
+const stayLinks=(L,d)=>{if(!STAY||!L.length)return'';const tm=TM[T.stay.mode||'subway'],near=s=>Math.abs(s.lat-STAY.lat)+Math.abs(s.lng-STAY.lng)<0.002,out=[];
+ if(d>1&&!near(L[0]))out.push(`<a href="${gto(STAY,L[0],tm)}" target="_blank" rel="noopener">숙소 → 1번 ↗</a>`);
+ if(d<T.days.length&&!near(L[L.length-1]))out.push(`<a href="${gto(L[L.length-1],STAY,tm)}" target="_blank" rel="noopener">${L.length}번 → 숙소 ↗</a>`);
+ return out.length?`<span>${out.join(' · ')}</span>`:'';};
+const MODE={walk:['도보','var(--mute)','2 5'],subway:['지하철','var(--ai)',''],train:['기차','#6a4bc4',''],bus:['버스','#1a9a8a',''],tour:['투어 버스','var(--mt)','8 6'],taxi:['택시','#c08a00','4 4'],car:['차','#c08a00',''],ferry:['배','#2f8fd8','10 4'],flight:['비행기','#888','1 6']};
+const S=T.stops.map((s,i)=>({...s,i,tier:s.tier||'*'}));
+const TIERS=T.tiers||[];const multi=TIERS.length>1;
+const store={get(k,d){try{const v=localStorage.getItem(T.id+'.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(T.id+'.'+k,JSON.stringify(v))}catch(e){}}};
+let tier=store.get('tier',T.defaultTier||(TIERS[0]&&TIERS[0].id)||'*');if(multi&&!TIERS.some(t=>t.id===tier))tier=TIERS[0].id;
+let day=1,done=store.get('done',{}),chk=store.get('chk',{});
+const fits=s=>s.tier==='*'||!multi||s.tier.split('').includes(tier);
+const stops=d=>S.filter(s=>s.d===d&&fits(s));
+const meal=(D)=>D.meal?(multi?D.meal[tier]:(D.meal['*']??Object.values(D.meal)[0])):null;
+// header
+$('route').innerHTML=`<span>${esc(T.from.code)}<small>${esc(T.from.name)}</small></span><span class="plane"></span><span>${esc(T.to.code)}<small>${esc(T.to.name)}</small></span>`;
+$('meta').innerHTML=T.meta.map(m=>`<span>${esc(m)}</span>`).join('');
+if(multi){$('tierLabel').textContent=T.tierLabel||'단계';$('tierNote').textContent=T.tierNote||'';
+ $('seg').innerHTML=TIERS.map(t=>`<button data-t="${esc(t.id)}" aria-pressed="${t.id===tier}">${esc(t.label)}</button>`).join('');}else $('tierBar').hidden=true;
+if(!T.start)$('dd').hidden=true;else{const p=T.start.split('-').map(Number),t=new Date(),a=new Date(t.getFullYear(),t.getMonth(),t.getDate()),b=new Date(p[0],p[1]-1,p[2]),n=Math.round((b-a)/864e5),L=T.days.length;
+ $('dd').firstChild.textContent=n>0?'D-'+n:n>-L?'여행 '+(1-n)+'일째':'다녀옴';if(n<=0&&n>-L)day=1-n;}
+function dayButtons(el){el.innerHTML=T.days.map((x,k)=>`<button data-d="${k+1}" aria-pressed="${k+1===day}"><b>${k+1}일째</b>${esc(x.date)}</button>`).join('');}
+function renderSchedule(){const D=T.days[day-1],L=stops(day),m=meal(D);dayButtons($('days1'));
+ $('dayTitle').textContent=`${day}일째 ${D.date} · ${D.title}`;$('daySub').textContent=D.sub||'';
+ $('daySum').innerHTML=(m!=null?`<span>이날 식대${multi?' ('+esc(tier)+')':''} <b>${cur(m)}</b>${T.fx&&T.fx.rate!==1?' ≈ '+won(m*T.fx.rate):''}</span>`:'')+`<span>장소 <b>${L.length}</b>곳</span>`+(L.length>1?`<span>${gday(L).map((u,j,A)=>`<a href="${u}" target="_blank" rel="noopener">${A.length>1?`동선 ${j+1}/${A.length}`:'하루 동선'} 구글지도 ↗</a>`).join(' · ')}</span>`:'')+stayLinks(L,day);
+ $('tl').innerHTML=L.map((s,k)=>{const mv=MODE[s.mode];return `<li class="${done[s.i]?'done':''} ${s.meal?'meal':''}"><time>${esc(s.t)}</time><div><span class="n">${k+1}</span><h3>${esc(s.n)}</h3>
+  <p>${mv?`<span class="mv">${mv[0]}</span>`:''}${esc(s.note)}</p><p><a href="${gm(s.q||s.n)}" target="_blank" rel="noopener">구글지도 ↗</a>${k>0&&s.mode!=='flight'?` · <a href="${gdir(L[k-1],s)}" target="_blank" rel="noopener">${k}번에서 오는 길 ↗</a>`:''}</p>
+  <label><input type="checkbox" data-i="${s.i}" ${done[s.i]?'checked':''}>다녀옴</label></div></li>`}).join('');}
+// map
+const svg=$('svg'),fig=$('fig');let view=null,sel=null;
+const LAT0=S.reduce((a,s)=>a+s.lat,0)/S.length,K=Math.cos(LAT0*Math.PI/180);
+// 배경 지도 타일: T.tiles로 바꿀 수 있고 false면 끔. 못 불러오면(오프라인·차단) 격자만 보인다.
+const TILE={url:(T.tiles&&T.tiles.url)||'https://tile.openstreetmap.org/{z}/{x}/{y}.png',credit:(T.tiles&&T.tiles.credit)||'© OpenStreetMap contributors',on:T.tiles!==false,ok:false};
+if(TILE.on){let on;try{on=localStorage.getItem(T.id+':tiles')}catch(e){}if(on==='0')TILE.on=false;}
+if(T.tiles!==false){const im=new Image();im.onload=()=>{TILE.ok=true;$('zt').hidden=false;if(!$('v-map').hidden)drawMap()};im.src=TILE.url.replace('{z}',0).replace('{x}',0).replace('{y}',0);}
+$('zt').setAttribute('aria-pressed',TILE.on);
+$('zt').onclick=()=>{TILE.on=!TILE.on;$('zt').setAttribute('aria-pressed',TILE.on);try{localStorage.setItem(T.id+':tiles',TILE.on?'1':'0')}catch(e){}drawMap()};
+const PICK0='핀을 누르면 장소 정보가 나옵니다. 끌어서 움직이고 +/−로 확대합니다.';
+function fit(L){// 공항처럼 멀리 떨어진 곳(중앙값에서 25km+)이 있으면 시내 쪽에 맞춘다 (축소하면 다 보임)
+ const md=a=>{const b=[...a].sort((x,y)=>x-y);return b[b.length>>1]},mla=md(L.map(s=>s.lat)),mlo=md(L.map(s=>s.lng));
+ const core=L.filter((s,i)=>(i>0&&i<L.length-1)||Math.hypot((s.lat-mla)*111,(s.lng-mlo)*111*Math.cos(mla*Math.PI/180))<25);if(core.length>=3&&core.length<L.length)L=core;
+ const la=L.map(s=>s.lat),lo=L.map(s=>s.lng);
+ return{cx:(Math.min(...lo)+Math.max(...lo))/2,cy:(Math.min(...la)+Math.max(...la))/2,span:Math.max((Math.max(...lo)-Math.min(...lo))*K,Math.max(...la)-Math.min(...la),0.01)*1.25};}
+function drawMap(){const L=stops(day);dayButtons($('days2'));if(!L.length){svg.innerHTML='';return}if(!view)view=fit(L);
+ const W=fig.clientWidth,H=fig.clientHeight,px=Math.min(W,H)/view.span;
+ const seen={};const pts=L.map(s=>{let x=W/2+(s.lng-view.cx)*K*px,y=H/2-(s.lat-view.cy)*px;const key=Math.round(x/14)+','+Math.round(y/14);const c=seen[key]=(seen[key]||0)+1;if(c>1){x+=(c-1)*16;y-=(c-1)*10}return[x,y]});
+ const kmPx=px/111,km=[0.2,0.5,1,2,5,10,20,50,100,200].find(c=>c*kmPx>70)||200;
+ let g=`<defs><pattern id="gr" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="currentColor" stroke-opacity=".07"/></pattern></defs><rect width="${W}" height="${H}" fill="url(#gr)" style="color:var(--ink)"/>`;
+ if(TILE.on&&TILE.ok){// 배경 지도: 타일 네 모서리를 핀과 같은 식으로 투영해서 붙인다 (인터넷 없으면 격자만)
+  const P=(lo,la)=>[W/2+(lo-view.cx)*K*px,H/2-(la-view.cy)*px];
+  const z=Math.max(3,Math.min(18,Math.round(Math.log2(K*px*360/256)))),n=2**z;
+  const tx=lo=>Math.floor((lo+180)/360*n),ty=la=>{const r=la*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n)};
+  const lon=x=>x/n*360-180,lat=y=>Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI;
+  const x0=tx(view.cx-W/2/(K*px)),x1=tx(view.cx+W/2/(K*px)),y0=ty(view.cy+H/2/px),y1=ty(view.cy-H/2/px);
+  if((x1-x0+1)*(y1-y0+1)<=80)for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){const a=P(lon(x),lat(y)),b=P(lon(x+1),lat(y+1));
+   g+=`<image href="${TILE.url.replace('{z}',z).replace('{x}',(x%n+n)%n).replace('{y}',y)}" x="${a[0]}" y="${a[1]}" width="${b[0]-a[0]+.5}" height="${b[1]-a[1]+.5}" preserveAspectRatio="none" opacity=".9"/>`;}
+ }
+ for(let i=1;i<L.length;i++){const m=MODE[L[i].mode]||MODE.walk,a=pts[i-1],b=pts[i];
+  g+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${m[1]}" stroke-width="${L[i].mode==='walk'?3:4}" stroke-dasharray="${m[2]}" stroke-linecap="round" opacity=".9"/>`;}
+ if(STAY){const x=W/2+(STAY.lng-view.cx)*K*px,y=H/2-(STAY.lat-view.cy)*px;
+  if(x>-20&&x<W+20&&y>-20&&y<H+20)g+=`<g aria-label="숙소"><path d="M${x-13} ${y-2}L${x} ${y-15}L${x+13} ${y-2}V${y+12}H${x-13}Z" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/><text x="${x}" y="${y+8}" text-anchor="middle" font-size="11" font-weight="800" fill="var(--ink)">숙</text></g>`;}
+ L.forEach((s,i)=>{const[x,y]=pts[i],on=sel===s.i,r=on?17:14;
+  g+=`<g data-i="${s.i}" style="cursor:pointer"><circle cx="${x}" cy="${y+2}" r="${r}" fill="#000" opacity=".15"/><circle cx="${x}" cy="${y}" r="${r}" fill="${on?'var(--mt)':'var(--ai)'}" stroke="var(--bg)" stroke-width="2.5" ${s.ap?'stroke-dasharray="3 3"':''}/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" pointer-events="none">${i+1}</text></g>`;});
+ g+=`<g transform="translate(14,${H-20})" style="color:var(--ink)"><line x1="0" y1="0" x2="${km*kmPx}" y2="0" stroke="currentColor" stroke-width="3"/><text x="0" y="-7" font-size="12" fill="currentColor">${km} km</text></g>`+(TILE.on&&TILE.ok?`<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"><rect x="${W-150}" y="${H-20}" width="150" height="20" fill="#fff" opacity=".85"/><text x="${W-6}" y="${H-6}" text-anchor="end" font-size="11" fill="#333">${esc(TILE.credit)}</text></a>`:`<text x="${W-14}" y="${H-14}" text-anchor="end" font-size="12" style="fill:var(--mute)">N ↑</text>`);
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
+ const used=[...new Set(L.slice(1).map(s=>s.mode))].filter(m=>MODE[m]);
+ $('legend').innerHTML=used.map(m=>`<span><i style="border-color:${MODE[m][1]};border-top-style:${MODE[m][2]?(m==='walk'?'dotted':'dashed'):'solid'}"></i>${MODE[m][0]}</span>`).join('')+(STAY?'<span>집 모양 = 숙소</span>':'')+(L.some(s=>s.ap)?'<span>점선 테두리 핀 = 위치 대략</span>':'');}
+function pick(i){sel=i;const s=S[i],k=stops(day).findIndex(x=>x.i===i)+1;
+ $('pick').innerHTML=`<b>${k}. ${esc(s.n)}</b> · ${esc(s.t)}<br><span style="color:var(--mute);font-size:14px">${esc(s.note)}${s.ap?' · 위치 대략':''}</span><br><a href="${gm(s.q||s.n)}" target="_blank" rel="noopener">구글지도에서 길찾기 ↗</a>`;drawMap();}
+let drag=null;
+fig.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const g=e.target.closest('g[data-i]');if(g){pick(+g.dataset.i);return}if(!view)return;drag={x:e.clientX,y:e.clientY,cx:view.cx,cy:view.cy};fig.setPointerCapture(e.pointerId);});
+fig.addEventListener('pointermove',e=>{if(!drag)return;const px=Math.min(fig.clientWidth,fig.clientHeight)/view.span;view.cx=drag.cx-(e.clientX-drag.x)/(px*K);view.cy=drag.cy+(e.clientY-drag.y)/px;drawMap();});
+fig.addEventListener('pointerup',()=>drag=null);fig.addEventListener('pointercancel',()=>drag=null);
+fig.addEventListener('wheel',e=>{if(!view)return;e.preventDefault();view.span*=e.deltaY>0?1.2:1/1.2;drawMap();},{passive:false});
+$('zi').onclick=()=>{if(view){view.span/=1.5;drawMap()}};$('zo').onclick=()=>{if(view){view.span*=1.5;drawMap()}};$('zr').onclick=()=>{view=null;drawMap()};
+const mapRO=new ResizeObserver(()=>{if(!$('v-map').hidden)drawMap()});mapRO.observe(fig);
+// budget
+function foodKrw(t){const f=T.food||{};const v=f[t]??f['*'];return v?v.krw:0}
+function renderBudget(){const B=T.budget||{},fixed=(B.fixed||[]).reduce((a,b)=>a+b[1],0),f=foodKrw(multi?tier:'*'),fy=(T.food||{})[multi?tier:'*'];
+ $('bTitle').textContent=`총 ${won(fixed+f)}${multi?` (${T.tierLabel||'단계'} ${tier} 기준)`:''}`;$('bSub').textContent=B.sub||'';
+ const ids=multi?TIERS.map(t=>t.id):['*'],max=fixed+Math.max(...ids.map(foodKrw));
+ $('bars').innerHTML=ids.map(t=>`<div class="bar ${t===tier||!multi?'on':''}"><b>${multi?esc(t):'합계'}</b><div class="track"><div class="fill" style="width:${fixed/max*100}%"></div><div class="fill food" style="left:${fixed/max*100}%;width:${foodKrw(t)/max*100}%"></div></div><span style="text-align:right;font-variant-numeric:tabular-nums">${won(fixed+foodKrw(t))}</span></div>`).join('')+
+ `<div style="font-size:13px;color:var(--mute)"><span style="color:var(--ai)">■</span> ${esc(B.fixedLabel||'식비 제외')} ${won(fixed)}${B.limit?` (예산 ${won(B.limit)} 중 ${won(B.limit-fixed)} 남음)`:''} · <span style="color:var(--mt)">■</span> 식비</div>`;
+ $('btable').innerHTML=`<tr><th>항목</th><th class="r">금액</th></tr>`+(B.fixed||[]).map(r=>`<tr><td>${esc(r[0])}</td><td class="r">${won(r[1])}</td></tr>`).join('')+
+ `<tr class="tot"><td>소계 (${esc(B.fixedLabel||'식비 제외')})</td><td class="r">${won(fixed)}</td></tr>`+
+ (fy?`<tr><td>식비${multi?' '+esc(tier):''}${fy.local?' · '+cur(fy.local):''}</td><td class="r">${won(f)}</td></tr>`:'')+
+ T.days.map((D,k)=>meal(D)!=null?`<tr><td style="padding-left:20px;color:var(--mute)">${k+1}일째 ${esc(D.date)}</td><td class="r" style="color:var(--mute)">${cur(meal(D))}</td></tr>`:'').join('')+
+ `<tr class="tot"><td>총합</td><td class="r">${won(fixed+f)}</td></tr>`;$('bNote').textContent=B.note||'';}
+function renderPrep(){let n=0,all=0;
+ $('chk').innerHTML=T.prep.map((grp,gi)=>`<h3 style="margin:14px 0 4px;font-size:16px">${esc(grp[0])}</h3><ul class="chk">`+grp[1].map((it,ii)=>{const id=gi+'-'+ii;all++;if(chk[id])n++;return `<li><label><input type="checkbox" data-c="${id}" ${chk[id]?'checked':''}><span>${esc(it[0])}${it[1]?`<small>${esc(it[1])}</small>`:''}</span></label></li>`}).join('')+'</ul>').join('');
+ $('prog').textContent=`${all}개 중 ${n}개 완료`;}
+function renderFood(){const L=S.filter(s=>s.meal&&fits(s));$('fTitle').textContent=`${multi?(T.tierLabel||'단계')+' '+tier+' ':''}식당·먹거리 ${L.length}곳`;$('fSub').textContent=T.foodNote||'';
+ $('foodList').innerHTML=L.map(s=>`<div class="fcard"><span class="tag">${s.d}일째 ${esc(s.t)}</span><h3>${esc(s.n)}</h3><div class="jp">${esc(s.q||'')}</div><p style="margin:6px 0 4px;font-size:14px">${esc(s.note).replace(/(예약[^·]*|휴무[^·]*|품절[^·]*|휴업[^·]*)/g,'<span class="warn">$1</span>')}</p><a href="${gm(s.q||s.n)}" target="_blank" rel="noopener">구글지도 ↗</a></div>`).join('');}
+function renderTalk(){$('tTitle').textContent=`바로 쓰는 ${T.langName||'현지어'} ${T.phrases.length}마디`;
+ $('ph').innerHTML=T.phrases.map((p,i)=>`<div class="ph"><div class="ja" lang="${esc(T.lang||'')}">${esc(p[0])}</div><button data-p="${i}">복사</button><div class="ko">${esc(p[1])} · ${esc(p[2])}</div></div>`).join('');}
+function renderRaw(){$('raw').innerHTML=`<tr><th>day</th><th>time</th><th>name</th><th>query</th><th>tier</th><th>move</th><th class="r">lat</th><th class="r">lng</th><th>geo</th></tr>`+S.map(s=>`<tr><td>${s.d}</td><td>${esc(s.t)}</td><td>${esc(s.n)}</td><td>${esc(s.q||'')}</td><td>${s.tier==='*'?'all':esc(s.tier)}</td><td>${esc(s.mode||'-')}</td><td class="r">${(+s.lat).toFixed(4)}</td><td class="r">${(+s.lng).toFixed(4)}</td><td>${s.ap?'approx':'osm'}</td></tr>`).join('');$('dNote').textContent=T.dataNote||'';}
+const VIEWS=['schedule','map','budget','prep','food','talk','data'];
+function show(){let v=location.hash.slice(1);if(!VIEWS.includes(v))v=store.get('view','schedule');
+ VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);document.querySelectorAll('#tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'));store.set('view',v);render(v);}
+function render(v){v=v||VIEWS.find(x=>!$('v-'+x).hidden);({schedule:renderSchedule,map:()=>requestAnimationFrame(drawMap),budget:renderBudget,prep:renderPrep,food:renderFood,talk:renderTalk,data:renderRaw})[v]();}
+window.addEventListener('hashchange',show);
+$('pick').textContent=PICK0;
+document.addEventListener('click',e=>{const sb=e.target.closest('.seg button');if(sb){tier=sb.dataset.t;store.set('tier',tier);document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===sb));sel=null;view=null;$('pick').textContent=PICK0;render();return}
+ const d=e.target.closest('.days button');if(d){day=+d.dataset.d;view=null;sel=null;$('pick').textContent=PICK0;render();return}
+ const p=e.target.closest('[data-p]');if(p){const t=T.phrases[+p.dataset.p][0];Promise.resolve().then(()=>navigator.clipboard.writeText(t)).then(()=>{p.textContent='복사됨'},()=>{p.textContent='길게 눌러 복사'});setTimeout(()=>p.textContent='복사',1500);}});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.i){done[t.dataset.i]=t.checked;store.set('done',done);t.closest('li').classList.toggle('done',t.checked);}
+ if(t.dataset.c){chk[t.dataset.c]=t.checked;store.set('chk',chk);renderPrep();}});
+show();
+}
+</script>
+</body>
+</html>
