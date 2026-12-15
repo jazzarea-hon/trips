@@ -241,7 +241,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
     <label>항공·숙소 예약 여부<select id="o-booked"><option>아직 안 함</option><option>항공만 함</option><option>항공·숙소 모두 함</option></select></label>
     <label class="full">꼭 먹고 싶은 음식 · 가고 싶은 식당<input id="o-food" value="쿠시카츠(신세카이), 오코노미야키, 고베규 점심"></label>
     <label class="full">여행 스타일<input id="o-style" value="사진 명소, 온천 하루"></label>
-    <label class="full">꼭 가고 싶은 곳 · 못 먹는 음식 · 그 밖에<textarea id="o-etc">유니버설 스튜디오는 빼 주세요. 날 해산물은 못 먹어요.</textarea></label>
+    <label class="full">저장해 둔 릴스 · 유튜브 · 블로그 링크 (있으면, 최대 10개)<textarea id="o-links" placeholder="한 줄에 하나씩 붙여 넣으세요. 그 속 장소를 일정에 넣을지 같이 봅니다."></textarea></label>
+ <label class="full">꼭 가고 싶은 곳 · 못 먹는 음식 · 그 밖에<textarea id="o-etc">유니버설 스튜디오는 빼 주세요. 날 해산물은 못 먹어요.</textarea></label>
    </form>
    <div class="btns"><button class="btn solid" id="copy" type="button">신청 내용 복사</button><button class="btn" id="reset" type="button">처음으로</button></div>
    <div class="ok" id="ok" role="status"></div>
@@ -292,6 +293,7 @@ function text(){const v=id=>$(id).value.trim()||'-';const p=PLANS.find(x=>x.id==
 예약 여부: ${v('o-booked')}
 먹고 싶은 것: ${v('o-food')}
 여행 스타일: ${v('o-style')}
+저장한 링크: ${v('o-links')}
 그 밖에: ${v('o-etc')}`;}
 function draw(){$('out').textContent=text();$('ok').textContent='';}
 $('f').addEventListener('input',draw);$('f').addEventListener('change',draw);
